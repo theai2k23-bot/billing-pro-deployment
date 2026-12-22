@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Dashboard</title>
+
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="container mt-5">
+<nav class="navbar navbar-expand-lg glass-navbar">
+
+<div class="container-fluid">
+
+<a class="navbar-brand" href="/dashboard.html">
+Billing Pro
+</a>
+
+<div>
+    
+
+<a class="btn btn-light me-2"
+href="/dashboard.html">
+Dashboard
+</a>
+
+<a class="btn btn-light me-2"
+href="/products.html">
+Products
+</a>
+
+<a class="btn btn-light me-2"
+href="/customers.html">
+Customers
+</a>
+
+<a class="btn btn-light me-2"
+href="/index.html">
+Billing
+</a>
+
+<a class="btn btn-light"
+href="/invoices.html">
+Invoices
+</a>
+
+<a
+class="btn btn-light"
+href="/customer-balances.html">
+Balances
+</a>
+
+<a class="btn btn-light me-2"
+href="/sales-chart.html">
+Sales Chart
+</a>
+
+<a
+class="btn btn-light me-2"
+href="/settings.html">
+Settings
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+<div class="card p-4 text-center">
+
+<h1>Welcome to Billing Pro</h1>
+
+<p>
+Manage Products, Customers,
+Invoices and Sales Easily
+</p>
+
+</div>
+
+<br>
+
+<h1>Dashboard</h1>
+
+<div class="row mt-4">
+
+<div class="col-md-6">
+
+<div class="card p-4">
+
+<h4>Today's Sales</h4>
+
+<h2 id="dailySales">
+₹0
+</h2>
+
+</div>
+
+</div>
+
+<div class="col-md-6">
+
+<div class="card p-4">
+
+<h4>Monthly Sales</h4>
+
+<h2 id="monthlySales">
+₹0
+</h2>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="row mt-4">
+<div class="col-md-6">
+<div class="card p-4">
+<h4>Today's Outstanding</h4>
+<h2 id="dailyOutstanding">₹0.00</h2>
+</div>
+</div>
+<div class="col-md-6">
+<div class="card p-4">
+<h4>This Month's Outstanding</h4>
+<h2 id="monthlyOutstanding">₹0.00</h2>
+</div>
+</div>
+</div>
+
+<div class="row mt-4">
+<div class="col-md-6">
+<div class="card p-4">
+<h4>Today's Cash Collected</h4>
+<h2 id="dailyCashCollected">₹0.00</h2>
+</div>
+</div>
+<div class="col-md-6">
+<div class="card p-4">
+<h4>This Month's Cash Collected</h4>
+<h2 id="monthlyCashCollected">₹0.00</h2>
+</div>
+</div>
+</div>
+
+<br>
+<div class="col-md-4">
+
+<div class="card bg-warning">
+
+<div class="card-body">
+
+<h5>
+Outstanding Amount
+</h5>
+
+<h2 id="outstandingAmount">
+₹0
+</h2>
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<div class="col-md-4">
+
+<div class="card bg-danger text-white">
+
+<div class="card-body">
+
+<h5>
+Pending Customers
+</h5>
+
+<h2 id="pendingCustomers">
+0
+</h2>
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-4">
+<div class="card p-3">
+<h3>Total Sales</h3>
+<h2 id="sales">₹0</h2>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3">
+<h3>Invoices</h3>
+<h2 id="invoiceCount">0</h2>
+</div>
+</div>
+
+</div>
+
+<br>
+<div class="card mt-4">
+
+<div class="card-header bg-danger text-white">
+
+🚨 Low Stock Alert
+
+</div>
+
+<div class="card-body">
+
+<table class="table table-bordered">
+
+<thead>
+
+<tr>
+<th>Product</th>
+<th>Stock Left</th>
+</tr>
+
+</thead>
+
+<tbody id="lowStockTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<br>
+
+<a href="/index.html"
+class="btn btn-success">
+Billing Page
+</a>
+
+<button
+class="btn btn-danger"
+onclick="logout()">
+Logout
+</button>
+
+<script>
+
+if(
+localStorage.getItem("loggedIn")
+!== "true"
+){
+window.location.href =
+"/login.html";
+}
+
+async function logout(){
+
+await fetch("/login/logout", { method:"POST" });
+localStorage.removeItem("loggedIn");
+localStorage.removeItem("role");
+
+window.location.href =
+"/login.html";
+
+}
+
+async function loadStats(){
+
+const response =
+await fetch("/invoices/stats", {cache:"no-store"});
+
+const data =
+await response.json();
+
+document.getElementById("sales").innerHTML =
+"₹" + (data.totalSales || 0);
+
+document.getElementById("invoiceCount").innerHTML =
+data.totalInvoices || 0;
+
+}
+
+loadStats();
+
+async function loadDashboardStats(){
+
+const response =
+await fetch("/invoices/dashboard-stats", {cache:"no-store"});
+
+const data =
+await response.json();
+
+document.getElementById(
+"dailySales"
+).innerHTML =
+"₹" + Number(data.dailySales).toFixed(2);
+
+document.getElementById(
+"monthlySales"
+).innerHTML =
+"₹" + Number(data.monthlySales).toFixed(2);
+
+document.getElementById("dailyOutstanding").innerHTML =
+"₹" + Number(data.dailyOutstanding || 0).toFixed(2);
+document.getElementById("monthlyOutstanding").innerHTML =
+"₹" + Number(data.monthlyOutstanding || 0).toFixed(2);
+document.getElementById("dailyCashCollected").innerHTML =
+"₹" + Number(data.dailyCashCollected || 0).toFixed(2);
+document.getElementById("monthlyCashCollected").innerHTML =
+"₹" + Number(data.monthlyCashCollected || 0).toFixed(2);
+
+}
+
+loadDashboardStats();
+
+fetch(
+"/invoices/outstanding-total",
+{cache:"no-store"}
+)
+.then(res=>res.json())
+.then(data=>{
+
+document.getElementById(
+"outstandingAmount"
+).innerHTML =
+"₹" + Number(data.outstanding).toFixed(2);
+
+});
+
+fetch(
+"/invoices/pending-customers",
+{cache:"no-store"}
+)
+.then(res=>res.json())
+.then(data=>{
+
+document.getElementById(
+"pendingCustomers"
+).innerHTML =
+data.pendingCustomers;
+
+});
+
+fetch(
+"/products/low-stock"
+)
+.then(res=>res.json())
+.then(data=>{
+
+let html = "";
+
+data.forEach(product=>{
+
+html += `
+<tr>
+
+<td>
+${product.product_name}
+</td>
+
+<td>
+
+<span class="badge bg-danger">
+
+${product.stock}
+
+</span>
+
+</td>
+
+</tr>
+`;
+
+});
+
+document.getElementById(
+"lowStockTable"
+).innerHTML =
+html;
+
+});
+
+</script>
+
+<a href="/products.html"
+class="btn btn-primary">
+Products
+</a>
+
+<a href="/customers.html"
+class="btn btn-info">
+Customers
+</a>
+
+<a href="/invoices.html"
+class="btn btn-warning">
+Invoice History
+</a>
+
+
+
+<script src="navigation.js"></script>
+<script src="dark-mode.js"></script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Invoices</title>
+<link rel="stylesheet" href="style.css">
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-5">
+<nav class="navbar navbar-expand-lg glass-navbar">
+
+<div class="container-fluid">
+
+<a class="navbar-brand" href="/dashboard.html">
+Billing Pro
+</a>
+
+<div>
+
+<a class="btn btn-light me-2"
+href="/dashboard.html">
+Dashboard
+</a>
+
+<a class="btn btn-light me-2"
+href="/products.html">
+Products
+</a>
+
+<a class="btn btn-light me-2"
+href="/customers.html">
+Customers
+</a>
+
+<a class="btn btn-light me-2"
+href="/index.html">
+Billing
+</a>
+
+<a class="btn btn-light"
+href="/invoices.html">
+Invoices
+</a>
+
+<a
+class="btn btn-light"
+href="/customer-balances.html">
+Balances
+</a>
+
+<a class="btn btn-light me-2"
+href="/sales-chart.html">
+Sales Chart
+</a>
+
+<a
+class="btn btn-light me-2"
+href="/settings.html">
+Settings
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+<h1>Invoice History</h1>
+
+<button
+class="btn btn-success"
+onclick="exportInvoicesExcel()">
+
+Export All Invoices Excel
+
+</button>
+
+<br><br>
+
+<div class="row g-2 mb-3">
+<div class="col-md-5">
+<input type="text" id="searchInvoice" class="form-control" placeholder="Search Invoice, Return Reference, Customer or Phone" onkeyup="renderHistoryDocuments()">
+</div>
+<div class="col-md-3">
+<select id="typeFilter" class="form-select" onchange="renderHistoryDocuments()">
+<option value="All">All Types</option>
+<option value="Ordinary">Ordinary</option>
+<option value="Returned">Returned</option>
+</select>
+</div>
+<div class="col-md-2">
+<select id="sortField" class="form-select" onchange="renderHistoryDocuments()">
+<option value="created_at">Date</option>
+<option value="document_no">Reference</option>
+<option value="customer_name">Customer</option>
+<option value="total">Amount</option>
+<option value="document_type">Type</option>
+</select>
+</div>
+<div class="col-md-2">
+<select id="sortDirection" class="form-select" onchange="renderHistoryDocuments()">
+<option value="desc">Descending</option>
+<option value="asc">Ascending</option>
+</select>
+</div>
+</div>
+
+<input type="date" id="dateFilter" class="form-control mb-3" onchange="renderHistoryDocuments()">
+
+<td>
+
+<!-- <button
+class="btn btn-info btn-sm"
+onclick="viewInvoice(
+'${i.invoice_no}',
+'${i.customer_name}',
+'${i.total}'
+)">
+View
+</button> -->
+
+<!-- <button
+class="btn btn-warning btn-sm"
+onclick="printInvoice(
+'${i.invoice_no}',
+'${i.customer_name}',
+'${i.total}'
+)">
+Print
+</button> -->
+
+<!-- <button
+class="btn btn-danger btn-sm"
+onclick="downloadPDF(
+'${i.invoice_no}',
+'${i.customer_name}',
+'${i.total}'
+)">
+PDF
+</button> -->
+
+</td>
+
+<table class="table">
+
+<thead>
+<tr>
+<th>Invoice / Return Reference</th>
+<th>Customer</th>
+<th>Total</th>
+<th>Date</th>
+<th>Time</th>
+<th>Type</th>
+<th>Original Invoice</th>
+<th>View</th>
+<th>Edit</th>
+</tr>
+</thead>
+
+<tbody id="invoiceTable">
+</tbody>
+
+</table>
+
+<script>
+let historyDocuments = [];
+
+function escapeHistoryHtml(value){
+return String(value == null ? "" : value)
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;");
+}
+
+async function loadInvoices(){
+const response = await fetch("/invoices/history-documents");
+if(!response.ok){
+document.getElementById("invoiceTable").innerHTML =
+'<tr><td colspan="9" class="text-danger">Invoice history could not be loaded.</td></tr>';
+return;
+}
+historyDocuments = await response.json();
+renderHistoryDocuments();
+}
+
+function renderHistoryDocuments(){
+const query = document.getElementById("searchInvoice").value.trim().toLocaleLowerCase();
+const typeFilter = document.getElementById("typeFilter").value;
+const selectedDate = document.getElementById("dateFilter").value;
+const sortField = document.getElementById("sortField").value;
+const sortDirection = document.getElementById("sortDirection").value;
+const isAdmin = localStorage.getItem("role") === "admin";
+
+let documents = historyDocuments.filter(document=>{
+if(typeFilter !== "All" && document.document_type !== typeFilter){
+return false;
+}
+if(selectedDate){
+const documentDate = new Date(document.created_at);
+const localDate = [
+documentDate.getFullYear(),
+String(documentDate.getMonth()+1).padStart(2,"0"),
+String(documentDate.getDate()).padStart(2,"0")
+].join("-");
+if(localDate !== selectedDate) return false;
+}
+if(query){
+const searchable = [
+document.document_no,
+document.original_invoice_no,
+document.customer_name,
+document.phone
+].join(" ").toLocaleLowerCase();
+if(!searchable.includes(query)) return false;
+}
+return true;
+});
+
+documents.sort((first,second)=>{
+let firstValue = first[sortField];
+let secondValue = second[sortField];
+if(sortField === "created_at"){
+firstValue = new Date(firstValue || 0).getTime();
+secondValue = new Date(secondValue || 0).getTime();
+}
+else if(sortField === "total"){
+firstValue = Number(firstValue || 0);
+secondValue = Number(secondValue || 0);
+}
+else{
+firstValue = String(firstValue || "").toLocaleLowerCase();
+secondValue = String(secondValue || "").toLocaleLowerCase();
+}
+const comparison = typeof firstValue === "number"
+? firstValue-secondValue
+: String(firstValue).localeCompare(String(secondValue));
+return sortDirection === "asc" ? comparison : -comparison;
+});
+
+if(documents.length === 0){
+document.getElementById("invoiceTable").innerHTML =
+'<tr><td colspan="9" class="text-muted">No matching documents found.</td></tr>';
+return;
+}
+
+document.getElementById("invoiceTable").innerHTML = documents.map(document=>{
+const date = new Date(document.created_at);
+const ordinary = document.document_type === "Ordinary";
+const typeBadge = ordinary
+? '<span class="badge bg-primary">Ordinary</span>'
+: '<span class="badge bg-warning text-dark">Returned</span>';
+const viewButton = ordinary
+? `<button class="btn btn-primary btn-sm" onclick="openInvoice('${escapeHistoryHtml(document.document_no)}')">View</button>`
+: `<button class="btn btn-primary btn-sm" onclick="openReturnReceipt('${escapeHistoryHtml(document.document_no)}')">View</button>`;
+const editButton = ordinary && isAdmin
+? `<button class="btn btn-warning btn-sm" onclick="openInvoiceEdit('${escapeHistoryHtml(document.document_no)}')">Edit</button>`
+: '<span class="text-muted">-</span>';
+
+return `<tr>
+<td>${escapeHistoryHtml(document.document_no)}</td>
+<td>${escapeHistoryHtml(document.customer_name)}</td>
+<td>₹${Number(document.total || 0).toFixed(2)}</td>
+<td>${date.toLocaleDateString()}</td>
+<td>${date.toLocaleTimeString()}</td>
+<td>${typeBadge}</td>
+<td>${ordinary ? "-" : escapeHistoryHtml(document.original_invoice_no)}</td>
+<td>${viewButton}</td>
+<td>${editButton}</td>
+</tr>`;
+}).join("");
+}
+
+function openInvoice(invoiceNo){
+window.location.href="/invoice-view.html?invoice="+encodeURIComponent(invoiceNo);
+}
+
+function openInvoiceEdit(invoiceNo){
+window.location.href="/invoice-view.html?invoice="+encodeURIComponent(invoiceNo)+"&edit=1";
+}
+
+function openReturnReceipt(returnNo){
+window.open("/return-receipt.html?return="+encodeURIComponent(returnNo),"_blank");
+}
+
+function exportInvoicesExcel(){
+window.open("/invoices/export-all-excel");
+}
+
+loadInvoices();
+
+</script>
+
+<script src="navigation.js"></script>
+<script src="dark-mode.js"></script>
+</body>
+</html>

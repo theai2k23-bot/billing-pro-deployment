@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+<link rel="stylesheet" href="style.css">
+    <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="container mt-5">
+
+<div class="card p-4">
+
+    <h2>Login</h2>
+
+    <input
+    id="username"
+    class="form-control mb-3"
+    placeholder="Username">
+
+    <input
+    type="password"
+    id="password"
+    class="form-control mb-3"
+    placeholder="Password">
+
+    <button
+    class="btn btn-primary"
+    onclick="login()">
+        Login
+    </button>
+
+</div>
+
+<script>
+
+async function login(){
+
+const username =
+document.getElementById("username").value;
+
+const password =
+document.getElementById("password").value;
+
+const response =
+await fetch("/login",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+username,
+password
+})
+
+});
+
+const data =
+await response.json();
+
+if(data.success){
+
+localStorage.setItem(
+"role",
+data.role
+);
+
+window.location =
+"/dashboard.html";
+
+}else{
+
+alert("Invalid Login");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

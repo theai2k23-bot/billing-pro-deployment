@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Customer Outstanding Balances</title>
+<link
+href="/vendor/bootstrap.min.css"
+rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="notifications.css">
+</head>
+<body class="container mt-5">
+<nav class="navbar navbar-expand-lg glass-navbar">
+
+<div class="container-fluid">
+
+<a class="navbar-brand" href="/dashboard.html">
+Billing Pro
+</a>
+
+<div>
+    
+
+<a class="btn btn-light me-2"
+href="/dashboard.html">
+Dashboard
+</a>
+
+<a class="btn btn-light me-2"
+href="/products.html">
+Products
+</a>
+
+<a class="btn btn-light me-2"
+href="/customers.html">
+Customers
+</a>
+
+<a class="btn btn-light me-2"
+href="/index.html">
+Billing
+</a>
+
+<a class="btn btn-light"
+href="/invoices.html">
+Invoices
+</a>
+
+<a
+class="btn btn-light"
+href="/customer-balances.html">
+Balances
+</a>
+
+<a class="btn btn-light me-2"
+href="/sales-chart.html">
+Sales Chart
+</a>
+
+<a
+class="btn btn-light me-2"
+href="/settings.html">
+Settings
+</a>
+
+</div>
+
+</div>
+
+</nav>
+<div class="container mt-4">
+
+<h2 class="text-center mb-4">
+Customer Outstanding Balances
+</h2>
+
+<div class="card mb-3">
+<div class="card-body d-flex justify-content-between align-items-center">
+<h5 class="mb-0">Total Outstanding</h5>
+<h3 class="mb-0" id="overallOutstanding">₹0.00</h3>
+</div>
+</div>
+
+<input
+type="text"
+id="searchCustomer"
+class="form-control mb-3"
+placeholder="Search Customer..."
+onkeyup="searchCustomer()">
+
+<table
+class="table table-bordered table-hover">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>Customer Name</th>
+
+<th>Total Balance</th>
+
+</tr>
+
+</thead>
+
+<tbody id="balanceTable">
+
+</tbody>
+
+</table>
+
+<hr>
+
+<div id="invoiceDetails">
+
+</div>
+
+</div>
+
+<script src="focus-fix.js"></script>
+<script src="notifications.js"></script>
+<script src="customer-balances.js"></script>
+<script src="navigation.js"></script>
+<script src="dark-mode.js"></script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Products</title>
+<link rel="stylesheet" href="style.css">
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+
+</head>
+<body class="container mt-5">
+<nav class="navbar navbar-expand-lg glass-navbar">
+
+<div class="container-fluid">
+
+<a class="navbar-brand" href="/dashboard.html">
+Billing Pro
+</a>
+
+<div>
+    
+
+<a class="btn btn-light me-2"
+href="/dashboard.html">
+Dashboard
+</a>
+
+<a class="btn btn-light me-2"
+href="/products.html">
+Products
+</a>
+
+<a class="btn btn-light me-2"
+href="/customers.html">
+Customers
+</a>
+
+<a class="btn btn-light me-2"
+href="/index.html">
+Billing
+</a>
+
+<a class="btn btn-light"
+href="/invoices.html">
+Invoices
+</a>
+
+<a
+class="btn btn-light"
+href="/customer-balances.html">
+Balances
+</a>
+
+<a class="btn btn-light me-2"
+href="/sales-chart.html">
+Sales Chart
+</a>
+
+<a
+class="btn btn-light me-2"
+href="/settings.html">
+Settings
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+<div class="card p-4 text-center mb-4">
+
+<h1>Product Management</h1>
+
+<p>
+Add, Update and Manage Products Easily
+</p>
+
+</div>
+
+<input
+id="name"
+class="form-control mb-2"
+placeholder="Product Name">
+
+<input
+id="category"
+class="form-control mb-2"
+placeholder="Category">
+
+<input
+id="price"
+type="number"
+class="form-control mb-2"
+step="0.01"
+min="0.01"
+placeholder="Price Including GST (₹)">
+
+<input
+id="gst"
+type="number"
+class="form-control mb-2"
+step="0.01"
+min="0"
+placeholder="GST %">
+
+<input
+id="stock"
+type="number"
+class="form-control mb-2"
+placeholder="Stock">
+
+<div id="productPriceBreakdown" class="alert alert-light border mb-3" style="display:none"></div>
+
+<button
+class="btn btn-success"
+id="saveProductButton"
+onclick="saveProduct()">
+Add Product
+</button>
+<button
+class="btn btn-secondary ms-2"
+id="cancelProductEdit"
+onclick="cancelProductEdit()"
+style="display:none">
+Cancel
+</button>
+
+<hr>
+
+<div class="mb-3">
+
+<input
+id="searchProduct"
+class="form-control"
+placeholder="🔍 Search Product Name or Category..."
+onkeyup="searchProductTable()">
+
+</div>
+
+<table class="table">
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Category</th>
+<th>Price</th>
+<th>GST</th>
+<th>Stock</th>
+<th>Actions</th>
+<th>Edit</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody id="productTable">
+</tbody>
+
+</table>
+
+<script>
+
+loadProducts();
+
+let editingProductId=null;
+
+function calculateProductBreakdown(){
+const inclusive=Number(document.getElementById("price").value);
+const gstRate=Number(document.getElementById("gst").value);
+const breakdown=document.getElementById("productPriceBreakdown");
+if(!Number.isFinite(inclusive)||inclusive<=0||!Number.isFinite(gstRate)||gstRate<0){
+breakdown.style.display="none";
+breakdown.textContent="";
+return;
+}
+const taxable=gstRate===0?inclusive:Number((inclusive/(1+gstRate/100)).toFixed(2));
+const gstAmount=Number((inclusive-taxable).toFixed(2));
+breakdown.style.display="block";
+breakdown.textContent=`Selling Price: ₹${inclusive.toFixed(2)} | Taxable Value: ₹${taxable.toFixed(2)} | GST (${gstRate}%): ₹${gstAmount.toFixed(2)}`;
+}
+
+document.getElementById("price").addEventListener("input",calculateProductBreakdown);
+document.getElementById("gst").addEventListener("input",calculateProductBreakdown);
+
+async function saveProduct(){
+
+const product_name =
+document.getElementById("name").value;
+
+const category =
+document.getElementById("category").value;
+
+const price =
+document.getElementById("price").value;
+
+const gst =
+document.getElementById("gst").value;
+
+const stock =
+document.getElementById("stock").value;
+
+if(!product_name.trim()||!category.trim()||price===""||gst===""||stock===""){
+alert("Please fill all fields");
+return;
+}
+const inclusivePrice=Number(price);
+const gstRate=Number(gst);
+if(!Number.isFinite(inclusivePrice)||inclusivePrice<=0||
+   !Number.isFinite(gstRate)||gstRate<0||
+   !Number.isInteger(Number(stock))||Number(stock)<0){
+alert("Enter a valid price, GST rate and stock");
+return;
+}
+
+const response =
+await fetch(editingProductId===null?"/products":"/products/"+editingProductId,{
+
+method:editingProductId===null?"POST":"PUT",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+product_name,
+category,
+price,
+gst,
+stock
+})
+
+});
+
+const data =
+await response.json();
+
+if(!response.ok){
+
+alert(
+data.message ||
+"Product Save Failed"
+);
+
+return;
+}
+
+document.getElementById("name").value = "";
+document.getElementById("category").value = "";
+document.getElementById("price").value = "";
+document.getElementById("gst").value = "";
+document.getElementById("stock").value = "";
+
+cancelProductEdit();
+loadProducts();
+
+}
+
+async function loadProducts(){
+
+const response =
+await fetch("/products");
+
+const products =
+await response.json();
+
+let html="";
+
+products.forEach(p=>{
+
+html += `
+<tr>
+<td>${p.id}</td>
+<td>${p.product_name}</td>
+<td>${p.category}</td>
+<td>₹${Number(p.price).toFixed(2)}</td>
+<td>${Number(p.gst).toFixed(2)}%</td>
+<td>${p.stock}</td>
+
+<td>
+
+<button
+class="btn btn-danger btn-sm"
+onclick="updateStock(${p.id},'minus')">
+-
+</button>
+
+<button
+class="btn btn-success btn-sm"
+onclick="updateStock(${p.id},'add')">
++
+</button>
+
+</td>
+
+<td>
+<button
+class="btn btn-warning"
+onclick="editProduct(${p.id})">
+Edit
+</button>
+</td>
+
+<td>
+<button
+class="btn btn-danger"
+onclick="deleteProduct(${p.id})">
+Delete
+</button>
+</td>
+
+</tr>
+`;  
+
+});
+
+document.getElementById("productTable").innerHTML =
+html;
+
+}
+
+async function updateStock(
+productId,
+action
+){
+
+await fetch(
+
+"/products/update-stock",
+
+{
+
+method:"POST",
+
+headers:{
+"Content-Type":
+"application/json"
+},
+
+body:JSON.stringify({
+
+product_id:
+productId,
+
+action:
+action
+
+})
+
+}
+
+);
+
+loadProducts();
+
+}
+
+async function deleteProduct(id){
+
+await fetch(
+"/products/" + id,
+{
+method:"DELETE"
+}
+);
+
+loadProducts();
+
+}
+
+async function editProduct(id){
+const response=await fetch("/products");
+if(!response.ok){
+alert("Could not load product details");
+return;
+}
+const products=await response.json();
+const product=products.find(p=>Number(p.id)===Number(id));
+if(!product){
+alert("Product not found");
+return;
+}
+editingProductId=Number(id);
+document.getElementById("name").value=product.product_name||"";
+document.getElementById("category").value=product.category||"";
+document.getElementById("price").value=Number(product.price||0).toFixed(2);
+document.getElementById("gst").value=Number(product.gst||0).toFixed(2);
+document.getElementById("stock").value=Number(product.stock||0);
+document.getElementById("saveProductButton").textContent="Save Changes";
+document.getElementById("cancelProductEdit").style.display="inline-block";
+calculateProductBreakdown();
+document.getElementById("name").focus();
+}
+
+function cancelProductEdit(){
+editingProductId=null;
+document.getElementById("saveProductButton").textContent="Add Product";
+document.getElementById("cancelProductEdit").style.display="none";
+document.getElementById("productPriceBreakdown").style.display="none";
+}
+
+function searchProductTable(){
+
+const search =
+document.getElementById(
+"searchProduct"
+).value.toLowerCase();
+
+const rows =
+document.querySelectorAll(
+"#productTable tr"
+);
+
+rows.forEach(row=>{
+
+const text =
+row.innerText.toLowerCase();
+
+if(
+text.includes(search)
+){
+
+row.style.display = "";
+
+}
+else{
+
+row.style.display = "none";
+
+}
+
+});
+
+}
+
+</script>
+<script src="navigation.js"></script>
+
+<script src="dark-mode.js"></script>
+</body>
+</html>

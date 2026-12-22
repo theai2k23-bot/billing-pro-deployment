@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Return Bill - Billing Pro</title>
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="/vendor/html2pdf.bundle.min.js"></script>
+<style>
+body{background:linear-gradient(135deg,#eaf2ff,#f8fafc);min-height:100vh;padding:24px;color:#0f172a;font-family:'Poppins',Arial,sans-serif;}
+.return-navigation,.return-actions,.return-message{max-width:210mm;margin-left:auto;margin-right:auto;}
+.return-navigation{margin-bottom:14px;}
+.return-bill{width:210mm;min-height:297mm;margin:0 auto;padding:14mm;background:rgba(255,255,255,.96);box-shadow:0 20px 60px rgba(15,23,42,.18);position:relative;overflow:hidden;}
+.return-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0f172a;padding-bottom:12px;margin-bottom:18px;}
+.return-title{text-align:right}.return-title h1{font-size:34px;margin:0;color:#0f172a;font-weight:850}.return-title p{margin:4px 0;font-size:13px}
+.return-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.return-card{border:1px solid #dbe3ec;border-radius:12px;padding:12px;background:#f8fafc}.return-card h4{font-size:14px;margin-bottom:8px;text-transform:uppercase}.return-card p{margin:3px 0;font-size:13px}
+.return-table{width:100%;border-collapse:collapse;margin-top:12px}.return-table th{background:#0f172a;color:#fff;padding:9px;font-size:12px;text-align:center}.return-table td{border:1px solid #dbe3ec;padding:8px;font-size:12px;text-align:center}
+.return-summary{width:360px;max-width:100%;margin:16px 0 0 auto;border:2px solid #0f172a;border-radius:10px;overflow:hidden}.return-summary-row{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #dbe3ec;font-size:13px}.return-summary-row.total{background:#0f172a;color:#fff;font-size:18px;font-weight:800}
+.method-box{margin-top:14px;border-left:5px solid #2563eb;background:#eff6ff;padding:12px;border-radius:8px}.pending-box{border-left-color:#f59e0b;background:#fffbeb}.return-footer{margin-top:32px;border-top:1px solid #dbe3ec;text-align:center;padding-top:12px;font-size:12px}
+.return-actions{margin-top:12px;display:flex;gap:8px}.return-message{margin-top:12px;margin-bottom:12px}
+@media print{@page{size:A4;margin:0}html,body{width:210mm;min-height:297mm;margin:0;padding:0;background:#fff}.return-navigation,.return-actions,.return-message{display:none!important}.return-bill{width:210mm;min-height:297mm;margin:0;box-shadow:none;padding:14mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="return-navigation"><button type="button" class="btn btn-light border" onclick="goBackToHistory()">← Back to Invoice History</button></div>
+<div id="returnMessage" class="return-message" aria-live="polite"></div>
+<div class="return-bill" id="returnBillArea">
+<div class="return-head">
+<div><h2 id="returnCompanyName">Billing Pro</h2><p id="returnCompanyAddress"></p><p id="returnCompanyContact"></p><p id="returnCompanyGST"></p></div>
+<div class="return-title"><h1>PRODUCT RETURN RECEIPT</h1><p><b>Return Ref:</b> <span id="returnReference"></span></p><p><b>Original Invoice:</b> <span id="originalInvoice"></span></p></div>
+</div>
+<div class="return-grid">
+<div class="return-card"><h4>Customer</h4><p><b>Name:</b> <span id="returnCustomerName"></span></p><p><b>Phone:</b> <span id="returnCustomerPhone"></span></p><p><b>Email:</b> <span id="returnCustomerEmail"></span></p><p><b>Address:</b> <span id="returnCustomerAddress"></span></p></div>
+<div class="return-card"><h4>Return Information</h4><p><b>Date:</b> <span id="returnDate"></span></p><p><b>Staff:</b> <span id="returnStaff"></span></p><p><b>Reason:</b> <span id="returnReason"></span></p><p><b>Document:</b> <span id="returnDocumentStatus"></span></p></div>
+</div>
+<table class="return-table"><thead><tr><th>Product Name</th><th>Original Qty</th><th>Returned Qty</th><th>Unit Price</th><th>Return Amount</th></tr></thead><tbody id="returnProducts"></tbody></table>
+<div class="return-summary"><div class="return-summary-row"><span>Subtotal</span><span id="returnSubtotal">₹0.00</span></div><div class="return-summary-row"><span>GST / Tax Adjustment</span><span id="returnGST">₹0.00</span></div><div class="return-summary-row"><span>Discount Adjustment</span><span id="returnDiscount">₹0.00</span></div><div class="return-summary-row total"><span>Total Return Amount</span><span id="returnTotal">₹0.00</span></div></div>
+<div id="returnMethodBox" class="method-box"><b id="returnMethodTitle"></b><p id="returnMethodText"></p></div>
+<div class="return-footer">Thank you for your business.</div>
+</div>
+<div class="return-actions"><button type="button" class="btn btn-primary" onclick="printReturnBill()">Print Return Bill</button><button type="button" class="btn btn-success" onclick="downloadReturnBillPDF()">Download Return Bill PDF</button></div>
+<script src="return-receipt.js"></script>
+</body>
+</html>

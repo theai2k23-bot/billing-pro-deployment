@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotation</title>
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/procurement.css">
+<script src="/vendor/html2pdf.bundle.min.js"></script>
+<style>
+body{
+    background:linear-gradient(135deg,#e0f2fe,#f8fafc);
+    font-family:'Poppins',sans-serif;
+    min-height:100vh;
+    padding:20px;
+    color:#111827;
+}
+.invoice{
+    position:relative;
+    width:210mm;
+    min-height:297mm;
+    display:flex;
+    flex-direction:column;
+    padding:0;
+    margin:auto;
+    background:white;
+    box-shadow:0 0 20px rgb(0,0,0);
+    overflow:hidden;
+}
+.header{height:120px;overflow:hidden;background:none}
+.invoice-content{
+    position:relative;
+    z-index:1;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding:0 14mm 8mm;
+    color:#111827;
+}
+.company{font-size:22px;font-weight:700;color:#111827}
+.company-info{font-size:12px;line-height:1.1;margin-bottom:2px;color:#111827}
+.invoice-title{font-size:50px;font-weight:bold;color:#000;line-height:1}
+.invoice-info{font-size:13px;margin:0;line-height:1.1}
+h4{font-size:11px;margin-bottom:2px;font-weight:bold}
+.customer-table,.billfrom-table{
+    width:100%;
+    font-size:11px;
+    margin-bottom:3px;
+    background:rgba(255,255,255,.94);
+    color:#111827;
+}
+.customer-table td,.billfrom-table td{padding:2px 5px}
+.invoice-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+    background:rgba(255,255,255,.94);
+    color:#111827;
+}
+.invoice-table th{background:#111827;color:white;padding:5px;font-size:12px;text-align:center}
+.invoice-table td{padding:5px;font-size:11px;border:1px solid #cfd8dc;text-align:center;color:#111827}
+.invoice-table tr:nth-child(even){background:#f8f8f8}
+.row{margin-bottom:5px}
+.total-table{width:35%!important;margin-left:auto;margin-top:5px!important}
+.total-table td{padding:2px 4px!important;font-size:10px!important}
+.total-table .grand-row,.total-table .grand-row td{background:#000;color:white;font-weight:bold;font-size:22px}
+.sign{margin:2px;font-size:11px}
+.footer{
+    margin-top:auto;
+    margin-bottom:35px;
+    text-align:center;
+    color:#111827;
+    font-size:10px;
+    line-height:1.1;
+    padding-top:20px;
+    z-index:1;
+}
+.footer p{margin:2px 0;font-size:10px;line-height:1.1;color:#111827}
+.footer h5{font-size:14px;margin-bottom:5px}
+#invoiceBackground{
+    position:absolute;top:0;left:0;width:100%;height:100%;
+    object-fit:cover;z-index:0;
+}
+.watermark-text{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);
+    font-size:80px;font-weight:bold;color:rgba(0,0,0,.05);
+    pointer-events:none;z-index:0;white-space:nowrap;
+}
+.quotation-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin:16px auto;
+    max-width:210mm;
+}
+body.dark-mode .invoice,
+body.dark-mode .invoice *{
+    color:#111827!important;
+}
+body.dark-mode .invoice{
+    background:#fff;
+}
+body.dark-mode .invoice .customer-table,
+body.dark-mode .invoice .billfrom-table,
+body.dark-mode .invoice .customer-table td,
+body.dark-mode .invoice .billfrom-table td{
+    background:#fff!important;
+    color:#111827!important;
+    border-color:#cfd8dc!important;
+}
+body.dark-mode .invoice .invoice-table{
+    background:#fff!important;
+    color:#111827!important;
+}
+body.dark-mode .invoice .invoice-table th{
+    background:#111827!important;
+    color:#fff!important;
+    border-color:#cfd8dc!important;
+}
+body.dark-mode .invoice .invoice-table td{
+    background:#fff!important;
+    color:#111827!important;
+    border-color:#cfd8dc!important;
+}
+body.dark-mode .invoice .invoice-table tr:nth-child(even) td{
+    background:#f8f8f8!important;
+}
+body.dark-mode .invoice .total-table .grand-row,
+body.dark-mode .invoice .total-table .grand-row td{
+    background:#000!important;
+    color:#fff!important;
+}
+@media screen{
+    .invoice{max-width:calc(100vw - 40px);aspect-ratio:210/297}
+}
+@media print{
+    @page{size:A4;margin:0}
+    html,body{background:white;width:210mm;min-height:297mm;margin:0;padding:0;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .quotation-actions,#quotationNavigation{display:none!important}
+    .invoice{box-shadow:none;margin:0;width:210mm;min-height:297mm;overflow:hidden}
+    .header{height:30mm}
+    .invoice-content{padding:0 12mm 6mm}
+    .invoice-title{font-size:38px}
+    .company{font-size:18px;margin-bottom:2px}
+    .company-info,.invoice-info,.customer-table,.billfrom-table,.sign{font-size:10px;line-height:1.15;color:#111827!important}
+    .customer-table td,.billfrom-table td,.invoice-table th,.invoice-table td{padding:3px 5px!important}
+    .invoice-table{margin-top:4px}
+    .invoice-table th{font-size:10px;background:#111827!important;color:white!important}
+    .invoice-table td{font-size:10px;color:#111827!important}
+    .row{margin-bottom:2px}hr{margin:4px 0}.row.mt-4{margin-top:6px!important}
+    .total-table{width:42%!important;margin-top:2px!important}
+    .total-table td,.grand-row td{font-size:10px!important}
+    .footer{margin-bottom:10mm;padding-top:4px;font-size:9px;color:#111827!important}
+    .footer h5{font-size:13px;margin-bottom:2px;color:#0f172a!important}
+    .footer p{font-size:9px;line-height:1.1;color:#111827!important}
+}
+</style>
+</head>
+<body>
+<div id="quotationNavigation" class="d-flex justify-content-start mb-3">
+    <button type="button" class="glass-btn" onclick="window.history.length>1?window.history.back():window.location.replace('/quotation-billing.html')">← Back</button>
+</div>
+<div class="invoice" id="quotationDocument">
+    <div class="watermark-text">BILLING PRO</div>
+    <div class="header"></div>
+    <div class="invoice-content">
+        <div class="row">
+            <div class="col-6">
+                <img id="quotationCompanyLogo" width="180" style="display:none;max-width:180px;max-height:180px;margin:10px 0;object-fit:contain">
+                <h2 class="company" id="quotationCompanyName"></h2>
+                <p id="quotationCompanyPhone" class="company-info"></p>
+                <p id="quotationCompanyEmail" class="company-info"></p>
+                <p id="quotationCompanyAddress" class="company-info"></p>
+            </div>
+            <div class="col-6 text-end">
+                <h1 class="invoice-title">QUOTATION</h1>
+                <p id="quotationNumber" class="invoice-info"></p>
+                <p id="quotationDate" class="invoice-info"></p>
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-6">
+                <h4><b>BILL FROM</b></h4>
+                <table class="billfrom-table table table-bordered">
+                    <tr><td><b>Company</b></td><td id="quotationBillFromCompany"></td></tr>
+                    <tr><td><b>Staff Name</b></td><td></td></tr>
+                    <tr><td><b>Email</b></td><td id="quotationBillFromEmail"></td></tr>
+                    <tr><td><b>Address</b></td><td id="quotationBillFromAddress"></td></tr>
+                </table>
+            </div>
+            <div class="col-6">
+                <h4><b>BILL TO</b></h4>
+                <table class="customer-table table table-bordered">
+                    <tr><td><b>Customer Name</b></td><td id="quotationCustomer"></td></tr>
+                    <tr><td><b>Phone Number</b></td><td id="quotationCustomerPhone"></td></tr>
+                    <tr><td><b>Email Address</b></td><td id="quotationCustomerEmail"></td></tr>
+                    <tr><td><b>Address</b></td><td id="quotationCustomerAddress"></td></tr>
+                </table>
+            </div>
+        </div>
+        <hr>
+        <table class="invoice-table">
+            <thead><tr><th>S.No</th><th>Product</th><th>Quantity</th><th>Actual Price</th><th>Discount</th><th>Total</th></tr></thead>
+            <tbody id="quotationDocumentItems"></tbody>
+        </table>
+        <div class="row mt-4">
+            <div class="col-6"></div>
+            <div class="col-6 text-end">
+                <table class="invoice-table total-table">
+                    <tr><td><b>Subtotal</b></td><td id="quotationDocumentSubtotal"></td></tr>
+                    <tr><td><b>Discount</b></td><td id="quotationDocumentDiscount"></td></tr>
+                    <tr class="grand-row"><td><b>Grand Total</b></td><td id="quotationDocumentTotal"></td></tr>
+                </table>
+                <br><hr><p class="sign">Authorized Signature</p>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <hr>
+        <div style="text-align:center">
+            <h5>Thank You For Shopping With Us</h5>
+            <p id="quotationFooterCompany"></p>
+            <p id="quotationFooterEmail"></p>
+            <p id="quotationFooterAddress"></p>
+        </div>
+    </div>
+</div>
+<div class="quotation-actions">
+    <button class="btn btn-light" type="button" onclick="window.print()">Print</button>
+    <button class="btn btn-primary" type="button" onclick="downloadQuotationPdf()">Download PDF</button>
+</div>
+<script src="/quotation-view.js"></script>
+<script src="/navigation.js"></script>
+<script src="/dark-mode.js"></script>
+</body>
+</html>

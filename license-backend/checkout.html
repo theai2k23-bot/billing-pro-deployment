@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Billing Pro Premium Checkout</title>
+    <style>
+        body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Segoe UI,Arial,sans-serif;background:#eef5fb;color:#172033}
+        main{width:min(520px,calc(100% - 32px));padding:28px;background:#fff;border-radius:16px;box-shadow:0 16px 45px #17324d24}
+        h1{color:#155e9a;margin-top:0}.status{min-height:24px;color:#475569}
+    </style>
+</head>
+<body>
+<main>
+    <h1>Billing Pro Premium</h1>
+    <p>Lifetime licence. Complete payment securely with Razorpay.</p>
+    <p id="status" class="status" role="status">Opening secure checkout...</p>
+</main>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+const orderId=params.get("orderId");
+const keyId=params.get("keyId");
+const customerEmail=params.get("customerEmail");
+const deviceFingerprint=params.get("deviceFingerprint");
+const status=document.getElementById("status");
+if(!orderId||!keyId||!customerEmail||!deviceFingerprint){status.textContent="Checkout data is incomplete.";throw new Error("Checkout data incomplete");}
+const checkout=new Razorpay({
+    key:keyId,
+    order_id:orderId,
+    name:"Billing Pro",
+    description:"Lifetime Premium licence",
+    prefill:{email:customerEmail},
+    handler:async response=>{
+        status.textContent="Verifying payment...";
+        try{
+            const result=await fetch("/api/payments/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+                customerEmail,deviceFingerprint,orderId,paymentId:response.razorpay_payment_id,signature:response.razorpay_signature
+            })});
+            if(!result.ok)throw new Error(await result.text());
+            status.textContent="Payment verified. Return to Billing Pro to finish activation.";
+        }catch(error){status.textContent=`Payment verification failed: ${error.message}`;}
+    },
+    modal:{ondismiss:()=>{status.textContent="Payment was cancelled. You can retry from Billing Pro.";}}
+});
+checkout.on("payment.failed",()=>{status.textContent="Payment failed. Premium remains locked.";});
+checkout.open();
+</script>
+</body>
+</html>

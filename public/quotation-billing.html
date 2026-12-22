@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotation Billing</title>
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/notifications.css">
+<link rel="stylesheet" href="/procurement.css">
+</head>
+<body class="container mt-5">
+<main class="bp-module-wrap">
+<section class="card bp-module-card p-4 mb-4">
+    <div class="bp-module-header">
+        <div><h1>Quotation Billing</h1><p class="text-muted mb-0">Create a non-tax quotation for a customer.</p></div>
+        <button id="newQuotationButton" class="btn btn-light" type="button">New Quotation</button>
+    </div>
+    <form id="quotationForm">
+        <div class="bp-module-grid three">
+            <div class="bp-field"><label for="quotationNo">Quotation Number</label><input id="quotationNo" class="form-control" readonly></div>
+            <div class="bp-field"><label for="quotationDate">Quotation Date</label><input id="quotationDate" class="form-control" type="date" required></div>
+            <div class="bp-field"><label for="customerName">Customer Name</label><input id="customerName" class="form-control" list="customerOptions"></div>
+            <div class="bp-field"><label for="customerPhone">Phone Number</label><input id="customerPhone" class="form-control"></div>
+            <div class="bp-field" style="grid-column:span 2"><label for="customerAddress">Address</label><textarea id="customerAddress" class="form-control" rows="2"></textarea></div>
+        </div>
+        <datalist id="customerOptions"></datalist>
+        <h3 class="mt-3">Products</h3>
+        <div id="quotationRows"></div>
+        <button id="addQuotationRow" class="btn btn-light" type="button"><i class="bx bx-plus"></i> Add Product</button>
+        <div class="bp-summary">
+            <div class="bp-summary-card"><span>Subtotal</span><strong id="quotationSubtotal">₹0.00</strong></div>
+            <div class="bp-summary-card"><span>Discount</span><input id="quotationDiscount" class="form-control mt-2" type="number" min="0" step="0.01" value="0"></div>
+            <div class="bp-summary-card"><span>Grand Total</span><strong id="quotationGrandTotal">₹0.00</strong></div>
+        </div>
+        <div class="bp-actions">
+            <button id="cancelQuotationEdit" class="btn btn-light" type="button" style="display:none">Cancel Edit</button>
+            <button id="saveQuotation" class="btn btn-primary" type="submit">Save Quotation</button>
+        </div>
+    </form>
+</section>
+<section class="card bp-module-card p-4">
+    <h2>Quotation History</h2>
+    <div class="bp-history-toolbar">
+        <input id="quotationSearch" class="form-control" placeholder="Search customer or product">
+        <input id="quotationNoFilter" class="form-control" placeholder="Quotation number">
+        <input id="quotationFrom" class="form-control" type="date">
+        <input id="quotationTo" class="form-control" type="date">
+        <div></div>
+    </div>
+    <div class="bp-table-wrap">
+        <table class="table table-bordered">
+            <thead><tr><th>Quotation</th><th>Date</th><th>Customer</th><th>Phone</th><th class="bp-money">Total</th><th>Actions</th></tr></thead>
+            <tbody id="quotationHistory"></tbody>
+        </table>
+    </div>
+</section>
+</main>
+<script src="/notifications.js"></script>
+<script src="/navigation.js"></script>
+<script src="/quotation-billing.js"></script>
+<script src="/dark-mode.js"></script>
+</body>
+</html>

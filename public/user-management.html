@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management</title>
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="notifications.css">
+<link rel="stylesheet" href="user-management.css">
+</head>
+
+<body class="container mt-4">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>User Management</h2>
+    <button class="btn btn-light" id="backToSettings" type="button">Back</button>
+</div>
+
+<button class="btn btn-success mb-3" id="addUserButton" type="button">Add Staff</button>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+    <tbody id="userTable"></tbody>
+</table>
+
+<div class="user-dialog" id="userDialog" hidden aria-hidden="true">
+    <div class="user-dialog-backdrop" aria-hidden="true"></div>
+    <section class="user-dialog-panel" role="dialog" aria-modal="false" aria-labelledby="userDialogTitle">
+        <header class="user-dialog-header">
+            <div>
+                <p class="user-dialog-eyebrow">USER ACCOUNT</p>
+                <h2 id="userDialogTitle">Add Staff</h2>
+            </div>
+            <button class="user-dialog-close" id="closeUserDialog" type="button" aria-label="Close dialog">×</button>
+        </header>
+
+        <form id="userForm" novalidate>
+            <div class="user-form-field">
+                <label for="userName">Username</label>
+                <input class="form-control" id="userName" name="username" type="text"
+                    autocomplete="username" maxlength="50" required>
+            </div>
+
+            <div class="user-form-field" id="userRoleField" hidden>
+                <label for="userRole">Role</label>
+                <select class="form-select" id="userRole" name="role">
+                    <option value="staff">Staff</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+
+            <div class="user-form-field">
+                <label for="userPassword" id="userPasswordLabel">Password</label>
+                <input class="form-control" id="userPassword" name="password" type="password"
+                    autocomplete="new-password" minlength="8" required>
+                <p class="user-form-help" id="userPasswordHelp">Use at least 8 characters.</p>
+            </div>
+
+            <div class="user-dialog-actions">
+                <button class="btn btn-light" id="cancelUserDialog" type="button">Cancel</button>
+                <button class="btn btn-primary" id="saveUserButton" type="submit" form="userForm">Save</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script src="focus-fix.js"></script>
+<script src="notifications.js"></script>
+<script src="user-management.js"></script>
+<script src="navigation.js"></script>
+<script src="dark-mode.js"></script>
+</body>
+
+</html>

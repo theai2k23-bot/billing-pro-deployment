@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://billing-pro-website-20261222.web.app/sitemap.xml

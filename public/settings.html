@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Settings</title>
+
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="container mt-5">
+
+<nav class="navbar navbar-expand-lg glass-navbar">
+    
+<div class="container-fluid">
+
+<a class="navbar-brand" href="/dashboard.html">
+Billing Pro
+</a>
+
+<div>
+    
+
+<a class="btn btn-light me-2"
+href="/dashboard.html">
+Dashboard
+</a>
+
+<a class="btn btn-light me-2"
+href="/products.html">
+Products
+</a>
+
+<a class="btn btn-light me-2"
+href="/customers.html">
+Customers
+</a>
+
+<a class="btn btn-light me-2"
+href="/index.html">
+Billing
+</a>
+
+<a class="btn btn-light"
+href="/invoices.html">
+Invoices
+</a>
+
+<a
+class="btn btn-light"
+href="/customer-balances.html">
+Balances
+</a>
+
+<a class="btn btn-light me-2"
+href="/sales-chart.html">
+Sales Chart
+</a>
+
+<a
+class="btn btn-light me-2"
+href="/settings.html">
+Settings
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+<h1>Settings</h1>
+
+<input
+id="company_name"
+class="form-control mb-2"
+placeholder="Company Name">
+
+<input
+id="phone"
+class="form-control mb-2"
+placeholder="Phone">
+
+<input
+id="email"
+class="form-control mb-2"
+placeholder="Email">
+
+<textarea
+id="address"
+class="form-control mb-2"
+placeholder="Address">
+</textarea>
+
+<input
+id="gst_number"
+class="form-control mb-2"
+placeholder="GST Number">
+
+<input
+id="invoice_prefix"
+class="form-control mb-2"
+placeholder="Invoice Prefix">
+
+<br>
+
+<button
+class="btn btn-success"
+onclick="saveSettings()">
+Save Settings
+</button>
+
+<br>
+<br><hr><br>
+
+<h4>Upload Company Logo</h4>
+
+<input
+type="file"
+id="logo"
+class="form-control mb-2">
+
+<button
+class="btn btn-primary mb-2"
+onclick="uploadLogo()">
+Upload Logo
+</button>
+
+<br>
+<br>
+<hr>
+<br>
+
+<h5>Invoice Background Design</h5>
+
+<input
+type="file"
+id="invoiceHeader"
+class="form-control mb-2">
+
+<img
+id="backgroundPreview"
+width="250"
+style="
+display:none;
+margin-top:10px;
+border-radius:10px;
+border:1px solid #ddd;
+">
+
+<button
+class="btn btn-primary"
+onclick="uploadHeader()">
+
+Upload Background
+
+</button>
+
+<br>
+<br>
+
+<img
+id="logoPreview"
+width="120"
+style="display:none;">
+
+
+
+<hr>
+
+
+
+<h4>Change Password</h4>
+
+<input
+type="password"
+id="currentPassword"
+class="form-control mb-2"
+placeholder="Current Password">
+
+<input
+type="password"
+id="newPassword"
+class="form-control mb-2"
+placeholder="New Password">
+
+<input
+type="password"
+id="confirmPassword"
+class="form-control mb-2"
+placeholder="Confirm Password">
+
+<button
+class="btn btn-warning"
+onclick="changePassword()">
+
+Change Password
+
+</button>
+
+<br>
+<br>
+<hr>
+<br>
+
+<div class="mb-3">
+
+    <label class="setting-label">
+    Recovery Email
+    </label>
+
+    <input
+        type="email"
+        id="recovery_email"
+        class="form-control"
+        placeholder="Enter your Email">
+        
+</div>
+
+<p class="text-muted mt-2">
+The recovery email is used to receive OTPs and password reset links if you forget your account password.
+</p>
+
+<button
+class="btn btn-primary"
+onclick="saveSettings()">
+
+Save Settings
+
+</button>
+
+<br>
+<br>
+<hr>
+<br>
+
+<h3>Auto Backup Settings</h3>
+
+<label class="setting-label">
+Auto Backup
+</label>
+
+<select
+id="auto_backup"
+class="form-control mb-2">
+
+<option value="OFF">OFF</option>
+<option value="DAILY">Daily</option>
+<option value="WEEKLY">Weekly</option>
+</select>
+
+<label>Backup Time</label>
+<input type="time" id="backup_time" class="form-control">
+
+<p class="text-muted">
+When Auto Backup is enabled, the system creates a backup at the selected time.
+If the server is OFF during that time, the backup will run automatically when the server starts again.
+</p>
+
+
+<br>
+
+<h4>Full Databases Backup</h4>
+
+<button
+class="btn btn-success"
+onclick="backupDatabase()">
+
+Full Database Backup
+
+</button>
+
+<br><br>
+
+<p>Click the Full Database Backup Manually
+
+</p>
+
+<hr>
+<br>
+
+<h4>Database Restore</h4>
+
+<input
+type="file"
+id="restoreFile"
+class="form-control mb-2">
+
+<button
+class="btn btn-danger"
+onclick="restoreDatabase()">
+
+Restore Database
+
+</button>
+
+<br><br>
+<hr>
+<br>
+
+<h4>Users</h4>
+
+<a
+class="btn btn-primary"
+href="/user-management.html">
+
+Manage Users
+
+</a>
+
+<p class="text-muted mt-2">
+Use User Management to add, edit, or remove users, assign Admin or Staff roles, and manage login access securely.
+</p>
+
+<hr>
+<br>
+
+<button
+class="btn btn-success"
+onclick="saveSettings()">
+Save Settings
+</button>
+
+<br>
+<br>
+<hr><br>
+
+<h4>Database Reset</h4>
+
+<p style="color:red;">
+Warning: This will delete all invoices, invoice items and customers.
+Products, Settings and Users will remain safe.
+</p>
+
+<button
+class="btn btn-danger"
+onclick="resetDatabase()">
+
+Reset Business Data
+
+</button>
+<br><br><hr><br>
+
+<h4>Factory Reset</h4>
+
+<p style="color:red;">
+This will restore the software to default settings.
+All business data will be permanently deleted.
+</p>
+
+<button
+class="btn btn-danger"
+onclick="factoryReset()">
+
+Factory Reset
+
+</button>
+
+<br><br>
+
+<script src="focus-fix.js"></script>
+<script src="settings-page.js"></script>
+<script src="navigation.js"></script>
+<script src="dark-mode.js"></script>
+
+
+
+</body>
+
+</html>

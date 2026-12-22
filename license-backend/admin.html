@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Billing Pro License Admin</title>
+    <style>
+        body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f3f6fa;color:#172033}
+        main{max-width:980px;margin:40px auto;padding:24px}
+        .card{background:#fff;border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px #1b2a4a18}
+        input,button{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+        button{background:#1769aa;color:#fff;border:0;cursor:pointer}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+        .metric{padding:16px;background:#eef6fb;border-radius:9px}
+        table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #e2e8f0}
+    </style>
+</head>
+<body>
+<main>
+    <h1>Billing Pro License Admin</h1>
+    <section class="card">
+        <label>Admin token <input id="token" type="password"></label>
+        <button id="load">Load dashboard</button>
+    </section>
+    <section class="card grid" id="summary"></section>
+    <section class="card">
+        <label>Search <input id="query" placeholder="Email, payment ID, or licence ID"></label>
+        <button id="search">Search</button>
+        <table><thead><tr><th>Email</th><th>Payment</th><th>Status</th><th>Licence</th></tr></thead><tbody id="results"></tbody></table>
+    </section>
+</main>
+<script>
+const token=document.getElementById("token");
+async function request(path){const response=await fetch(path,{headers:{Authorization:`Bearer ${token.value}`}});if(!response.ok)throw new Error(await response.text());return response.json();}
+document.getElementById("load").onclick=async()=>{try{const data=await request("/api/admin/summary");document.getElementById("summary").innerHTML=Object.entries(data).map(([key,value])=>`<div class="metric"><b>${key}</b><br>${value}</div>`).join("");}catch(error){alert(error.message)}};
+document.getElementById("search").onclick=async()=>{try{const rows=await request(`/api/admin/search?q=${encodeURIComponent(document.getElementById("query").value)}`);document.getElementById("results").innerHTML=rows.map(row=>`<tr><td>${row.email}</td><td>${row.payment_id}</td><td>${row.status}</td><td>${row.license_id||""}</td></tr>`).join("");}catch(error){alert(error.message)}};
+</script>
+</body>
+</html>

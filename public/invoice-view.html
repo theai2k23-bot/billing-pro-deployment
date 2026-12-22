@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Invoice View</title>
+
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+
+<script src="/vendor/html2pdf.bundle.min.js"></script>
+
+<link rel="stylesheet" href="style.css">   
+<link rel="stylesheet" href="notifications.css">
+
+<style>
+
+#invoiceEditModal.modal.show,
+#invoiceReturnModal.modal.show{
+display:block;
+background:rgba(8,15,30,.68);
+backdrop-filter:blur(10px);
+-webkit-backdrop-filter:blur(10px);
+overflow-y:auto;
+padding:24px 12px;
+}
+
+#invoiceEditModal .modal-dialog,
+#invoiceReturnModal .modal-dialog{
+margin:2vh auto;
+max-height:96vh;
+}
+
+#invoiceEditModal .modal-content,
+#invoiceReturnModal .modal-content{
+overflow:hidden;
+border:1px solid rgba(255,255,255,.58);
+border-radius:22px;
+background:
+linear-gradient(145deg,rgba(255,255,255,.94),rgba(241,246,252,.88));
+box-shadow:
+0 30px 80px rgba(15,23,42,.38),
+0 8px 28px rgba(37,99,235,.12),
+inset 0 1px 0 rgba(255,255,255,.92);
+backdrop-filter:blur(24px) saturate(145%);
+-webkit-backdrop-filter:blur(24px) saturate(145%);
+color:#0f172a;
+}
+
+#invoiceEditModal .modal-header,
+#invoiceReturnModal .modal-header{
+position:relative;
+padding:18px 22px;
+border-bottom:1px solid rgba(148,163,184,.22);
+background:
+linear-gradient(135deg,rgba(37,99,235,.10),rgba(14,165,233,.06)),
+rgba(255,255,255,.52);
+}
+
+#invoiceEditModal .modal-header::before,
+#invoiceReturnModal .modal-header::before{
+content:"";
+position:absolute;
+left:22px;
+top:16px;
+bottom:16px;
+width:4px;
+border-radius:999px;
+background:linear-gradient(180deg,#2563eb,#38bdf8);
+box-shadow:0 4px 14px rgba(37,99,235,.32);
+}
+
+#invoiceEditModal .modal-title,
+#invoiceReturnModal .modal-title{
+padding-left:14px;
+font-size:20px;
+font-weight:800;
+letter-spacing:.01em;
+color:#0f172a;
+}
+
+#invoiceEditModal .modal-body,
+#invoiceReturnModal .modal-body{
+padding:22px;
+background:rgba(255,255,255,.24);
+}
+
+#invoiceEditModal .modal-footer,
+#invoiceReturnModal .modal-footer{
+gap:10px;
+padding:16px 22px;
+border-top:1px solid rgba(148,163,184,.20);
+background:rgba(248,250,252,.72);
+}
+
+#invoiceEditModal .form-control,
+#invoiceEditModal .form-select,
+#invoiceReturnModal .form-control,
+#invoiceReturnModal .form-select,
+#invoiceReturnModal textarea{
+border:1px solid rgba(148,163,184,.42);
+border-radius:12px;
+background:rgba(255,255,255,.78);
+box-shadow:
+inset 0 1px 2px rgba(15,23,42,.04),
+0 4px 14px rgba(15,23,42,.035);
+transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+
+#invoiceEditModal .form-control:focus,
+#invoiceEditModal .form-select:focus,
+#invoiceReturnModal .form-control:focus,
+#invoiceReturnModal .form-select:focus,
+#invoiceReturnModal textarea:focus{
+border-color:#60a5fa;
+background:#fff;
+box-shadow:
+0 0 0 4px rgba(96,165,250,.16),
+0 8px 18px rgba(37,99,235,.08);
+outline:none;
+}
+
+#invoiceEditModal .table,
+#invoiceReturnModal .table{
+overflow:hidden;
+border-radius:14px;
+border-collapse:separate;
+border-spacing:0;
+box-shadow:0 8px 24px rgba(15,23,42,.06);
+}
+
+#invoiceEditModal .table thead,
+#invoiceReturnModal .table thead{
+background:linear-gradient(135deg,#0f172a,#1e293b);
+color:#fff;
+}
+
+#invoiceEditModal .table th,
+#invoiceReturnModal .table th{
+border-color:rgba(255,255,255,.10);
+font-size:12px;
+text-transform:uppercase;
+letter-spacing:.04em;
+}
+
+#invoiceEditModal .table td,
+#invoiceReturnModal .table td{
+border-color:rgba(148,163,184,.20);
+background:rgba(255,255,255,.68);
+vertical-align:middle;
+}
+
+#invoiceEditModal .btn,
+#invoiceReturnModal .btn{
+border-radius:11px;
+font-weight:700;
+box-shadow:0 7px 18px rgba(15,23,42,.10);
+}
+
+#invoiceEditModal .modal-footer .btn-primary,
+#invoiceReturnModal .modal-footer .btn-warning{
+border:0;
+background:linear-gradient(135deg,#2563eb,#0ea5e9);
+color:#fff;
+box-shadow:0 12px 24px rgba(37,99,235,.24);
+}
+
+#invoiceReturnModal .modal-footer .btn-warning{
+background:linear-gradient(135deg,#f59e0b,#f97316);
+box-shadow:0 12px 24px rgba(249,115,22,.22);
+}
+
+#invoiceReturnModal #invoiceReturnAmount{
+color:#2563eb;
+font-weight:900;
+}
+
+body.dark-mode #invoiceEditModal .modal-content,
+body.dark-mode #invoiceReturnModal .modal-content{
+border-color:rgba(148,163,184,.28);
+background:linear-gradient(145deg,rgba(24,32,46,.97),rgba(10,16,28,.94));
+color:#f8fafc;
+}
+
+body.dark-mode #invoiceEditModal .modal-header,
+body.dark-mode #invoiceReturnModal .modal-header,
+body.dark-mode #invoiceEditModal .modal-footer,
+body.dark-mode #invoiceReturnModal .modal-footer{
+border-color:rgba(148,163,184,.18);
+background:rgba(15,23,42,.72);
+}
+
+body.dark-mode #invoiceEditModal .modal-title,
+body.dark-mode #invoiceReturnModal .modal-title,
+body.dark-mode #invoiceEditModal label,
+body.dark-mode #invoiceReturnModal label{
+color:#f8fafc;
+}
+
+body.dark-mode #invoiceEditModal .form-control,
+body.dark-mode #invoiceEditModal .form-select,
+body.dark-mode #invoiceReturnModal .form-control,
+body.dark-mode #invoiceReturnModal .form-select,
+body.dark-mode #invoiceReturnModal textarea{
+border-color:rgba(148,163,184,.28);
+background:rgba(15,23,42,.82);
+color:#f8fafc;
+}
+
+body.dark-mode #invoiceEditModal .table td,
+body.dark-mode #invoiceReturnModal .table td{
+border-color:rgba(148,163,184,.16);
+background:rgba(15,23,42,.74);
+color:#f8fafc;
+}
+
+body{
+    background: linear-gradient(135deg, #e0f2fe, #f8fafc);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    padding:20px;
+    color:#111827;
+}
+
+.invoice{
+width:210mm;
+min-height:297mm;
+padding:0;
+margin:auto;
+background:white;
+box-shadow:0 0 20px rgb(0, 0, 0);
+overflow:hidden;
+}
+
+.invoice-content{
+
+padding:0 14mm 8mm;
+
+flex:1;
+
+display:flex;
+flex-direction:column;
+
+}
+
+.header{
+
+height:120px;
+
+overflow:hidden;
+
+background:none;
+
+}
+
+.content{
+padding:40px;
+}
+
+.company{
+font-size:22px;
+font-weight:700;
+color:#111827;
+}
+
+.company-info{
+font-size:12px;
+line-height:1.1;
+margin-bottom:2px;
+color:#111827;
+}
+
+.company-section{
+
+border-bottom:2px solid #e5e7eb;
+
+padding-bottom:15px;
+
+margin-bottom:15px;
+
+}
+
+.invoice-title{
+font-size:50px;
+font-weight:bold;
+color:#000000;
+line-height:1;
+}
+
+.summary-box{
+background:#5c98a5;
+color:white;
+padding:10px;
+font-size:22px;
+font-weight:bold;
+}
+
+.invoice-table tr:nth-child(even){
+background:#f8f8f8;
+}
+
+.total-box{
+border:2px solid #0f2c35;
+padding:15px;
+width:300px;
+margin-left:auto;
+background:#f8f8f8;
+}
+
+.total-box h3{
+color:#000000;
+font-weight:bold;
+}
+
+@media print{
+
+@page{
+size:A4;
+margin:0;
+}
+
+html,
+body{
+background:white;
+width:210mm;
+min-height:297mm;
+margin:0;
+padding:0;
+overflow:visible;
+-webkit-print-color-adjust:exact;
+print-color-adjust:exact;
+}
+
+.text-center.mt-4,
+button{
+display:none;
+}
+
+#invoiceNavigation{
+display:none !important;
+}
+
+.invoice{
+box-shadow:none;
+margin:0;
+width:210mm;
+min-height:297mm;
+overflow:hidden;
+}
+
+.header{
+height:30mm;
+}
+
+#invoiceBanner{
+height:30mm !important;
+}
+
+.invoice-content{
+padding:0 12mm 6mm;
+}
+
+.invoice-title{
+font-size:38px;
+}
+
+#companyLogo{
+max-width:110px;
+max-height:70px;
+margin-top:3px;
+margin-bottom:3px;
+}
+
+.company{
+font-size:18px;
+margin-bottom:2px;
+}
+
+.company-info,
+.invoice-info,
+.customer-table,
+.billfrom-table,
+.sign{
+font-size:10px;
+line-height:1.15;
+color:#111827 !important;
+}
+
+.customer-table td,
+.billfrom-table td,
+.invoice-table th,
+.invoice-table td{
+padding:3px 5px !important;
+}
+
+.invoice-table{
+margin-top:4px;
+}
+
+.invoice-table th{
+font-size:10px;
+background:#111827 !important;
+color:white !important;
+}
+
+.invoice-table td{
+font-size:10px;
+color:#111827 !important;
+}
+
+.row{
+margin-bottom:2px;
+}
+
+hr{
+margin:4px 0;
+}
+
+.row.mt-4{
+margin-top:6px !important;
+}
+
+.total-table{
+width:42% !important;
+margin-top:2px !important;
+}
+
+.total-table td,
+.grand-row td{
+font-size:10px !important;
+}
+
+.footer{
+margin-bottom:10mm;
+padding-top:4px;
+font-size:9px;
+color:#111827 !important;
+}
+
+.footer h5{
+font-size:13px;
+margin-bottom:2px;
+color:#0f172a !important;
+}
+
+.footer p{
+font-size:9px;
+line-height:1.1;
+color:#111827 !important;
+}
+
+.watermark-text{
+color:rgba(0,0,0,0.035);
+}
+
+}
+
+.total-table td{
+font-size:10px;
+padding:2px 5px;
+}
+
+.total-table .grand-row,
+.total-table .grand-row td{
+background:#000000;
+color:white;
+font-weight:bold;
+font-size:22px;
+}
+
+.grand-row{
+font-size:11px;
+font-weight:bold;
+}
+
+.customer-table,
+.billfrom-table{
+width:100%;
+font-size:11px;
+margin-bottom:3px;
+background:rgba(255,255,255,0.94);
+color:#111827;
+}
+
+.customer-table td,
+.billfrom-table td{
+padding:2px 5px;
+}
+
+h4{
+font-size:11px;
+margin-bottom:2px;
+font-weight:bold;
+}
+
+.invoice-table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+background:rgba(255,255,255,0.94);
+color:#111827;
+}
+
+.invoice-table th{
+background:#111827;
+color:white;
+padding:5px;
+font-size:12px;
+text-align:center;
+}
+
+.invoice-table td{
+padding:5px;
+font-size:11px;
+border:1px solid #cfd8dc;
+text-align:center;
+color:#111827;
+}
+
+.row{
+margin-bottom:5px;
+}
+
+.sign{
+margin:2px;
+font-size:11px;
+}
+
+.footer{
+
+margin-top:auto;
+
+margin-bottom: 35px;
+
+text-align:center;
+
+color:#111827;
+
+font-size:10px;
+
+line-height:1.1;
+
+padding-top:20px;
+z-index: 1;
+
+}
+
+.footer p{
+margin:2px 0;
+font-size:10px;
+line-height:1.1;
+color:#111827;
+}
+
+.footer h5{
+font-size:14px;
+margin-bottom:5px;
+}
+
+.invoice-info{
+font-size:13px;
+margin:0;
+line-height:1.1;
+}
+
+.total-table td{
+padding:2px 4px !important;
+font-size:10px !important;
+}
+
+.total-table{
+width:35% !important;
+margin-left:auto;
+margin-top:5px !important;
+}
+
+.grand-row td{
+font-size:11px !important;
+font-weight:bold;
+}
+
+#companyLogo{
+
+
+max-width:180px;
+max-height:180px;
+
+margin-top:10px;
+margin-bottom:10px;
+object-fit:contain;
+
+}
+
+.wave1{
+
+position:absolute;
+
+top:20px;
+left:-50px;
+
+width:120%;
+
+height:2px;
+
+background:#003566;
+
+transform:rotate(-8deg);
+
+}
+
+.wave2{
+
+position:absolute;
+
+top:40px;
+left:-50px;
+
+width:120%;
+
+height:1px;
+
+background:#1d3557;
+
+transform:rotate(-6deg);
+
+}
+
+.wave3{
+
+position:absolute;
+
+top:60px;
+left:-50px;
+
+width:120%;
+
+height:1px;
+
+background:#457b9d;
+
+transform:rotate(-4deg);
+
+}
+
+.invoice{
+
+position:relative;
+
+width:210mm;
+
+min-height:297mm;
+
+display:flex;
+
+flex-direction:column;
+
+}
+
+.invoice-background{
+
+position:absolute;
+
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+object-fit:cover;
+
+opacity:100;
+
+z-index:0;
+
+}
+
+.invoice-content{
+
+position:relative;
+
+z-index:1;
+
+color:#111827;
+
+}
+
+.watermark-text{
+
+position:absolute;
+
+top:50%;
+left:50%;
+
+transform:
+translate(-50%,-50%)
+rotate(-30deg);
+
+font-size:80px;
+
+font-weight:bold;
+
+color:rgba(0,0,0,0.05);
+
+pointer-events:none;
+
+z-index:0;
+
+white-space:nowrap;
+
+}
+
+@media screen{
+    .invoice{
+        max-width:calc(100vw - 40px);
+        aspect-ratio:210 / 297;
+    }
+}
+
+
+</style>
+
+</head>
+
+<body>
+
+<div id="invoiceNavigation" class="d-flex justify-content-start mb-3">
+<button type="button" class="glass-btn" onclick="goBack()">← Back</button>
+<button id="editInvoiceButton" type="button" class="glass-btn ms-2 d-none" onclick="openInvoiceEdit()">Edit Invoice</button>
+<button id="returnInvoiceButton" type="button" class="glass-btn ms-2 d-none" onclick="openReturnForm()">Return Product</button>
+</div>
+
+<div id="invoiceReturnModal" class="modal fade" tabindex="-1" aria-labelledby="invoiceReturnTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="invoiceReturnTitle">Return Products / Credit Note</h5>
+        <button type="button" class="btn-close" onclick="closeReturnForm()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="invoiceReturnMessage" class="alert d-none" role="alert"></div>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead><tr><th>Product</th><th>Purchased</th><th>Returned</th><th>Remaining</th><th>Return Quantity</th></tr></thead>
+            <tbody id="invoiceReturnItems"></tbody>
+          </table>
+        </div>
+        <div class="mb-3"><label class="form-label">Reason</label><textarea id="invoiceReturnReason" class="form-control" maxlength="500"></textarea></div>
+        <div class="mb-3"><label class="form-label">Refund / Credit Method</label><select id="invoiceReturnMethod" class="form-select"><option value="Cash">Cash Refund</option><option value="Customer Balance">Adjust Against Customer Outstanding Balance</option><option value="Pending">Pending / Credit Note</option></select></div>
+        <h5>Calculated Return Amount: <span id="invoiceReturnAmount">₹0.00</span></h5>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeReturnForm()">Cancel</button>
+        <button id="saveInvoiceReturnButton" type="button" class="btn btn-warning" onclick="saveProductReturn()">Process Return</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="invoiceEditModal" class="modal fade" tabindex="-1" aria-labelledby="invoiceEditTitle" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="invoiceEditTitle">Edit Invoice</h5>
+        <button type="button" class="btn-close" onclick="closeInvoiceEdit()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Customer Name</label><input id="editCustomerName" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label">Phone</label><input id="editCustomerPhone" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label">Email</label><input id="editCustomerEmail" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label">Staff</label><input id="editStaff" class="form-control"></div>
+          <div class="col-12"><label class="form-label">Address</label><textarea id="editCustomerAddress" class="form-control"></textarea></div>
+        </div>
+        <hr>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>GST %</th><th>Discount</th><th>Line Total</th><th>Action</th></tr></thead>
+            <tbody id="editInvoiceItems"></tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-outline-primary" onclick="addEditInvoiceItem()">Add Product</button>
+        <hr>
+        <h6>Payment History</h6>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead><tr><th>Amount</th><th>Method</th><th>Payment Date</th></tr></thead>
+            <tbody id="editPaymentRows"></tbody>
+          </table>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Additional Payment</label><input id="editAdditionalPayment" type="number" min="0" step="0.01" value="0" class="form-control"></div>
+          <div class="col-md-4"><label class="form-label">Additional Payment Method</label><select id="editAdditionalMethod" class="form-control"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option><option>Cheque</option><option>Other</option></select></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeInvoiceEdit()">Cancel</button>
+        <button id="saveInvoiceEditButton" type="button" class="btn btn-primary" onclick="saveInvoiceEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="invoice" id="invoiceArea">
+
+    <div id="watermarkText" class="watermark-text">
+BILLING PRO
+</div>
+
+<img
+id="invoiceBackground"
+class="invoice-background">
+
+<div class="header">
+
+<img
+id="invoiceBanner"
+style="
+width:100%;
+height:120px;
+object-fit:cover;
+display:none;
+">
+
+</div>
+<div class="invoice-content">
+<div class="row">
+    
+
+<div class="col-6">
+
+<img
+id="companyLogo"
+width="180"
+style="
+display:none;
+margin-top:10px;
+margin-bottom:10px;
+">
+
+<h2
+class="company"
+id="companyName">
+</h2>
+
+<p id="companyGST" class="company-info"></p>
+
+<p id="companyPhone" class="company-info"></p>
+
+</div>
+
+<div class="col-6 text-end">
+
+<h1 class="invoice-title">
+INVOICE
+</h1>
+
+<p id="invoiceNo" class="invoice-info"></p>
+
+<p id="invoiceDate" class="invoice-info"></p>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="row">
+
+<div class="col-6">
+
+<h4><b>BILL FROM</b></h4>
+
+<table class="billfrom-table table table-bordered">
+
+<tr>
+<td><b>Company</b></td>
+<td id="billFromCompany"></td>
+</tr>
+
+<tr>
+<td><b>Staff Name</b></td>
+<td id="staffName"></td>
+</tr>
+
+<tr>
+<td><b>Email</b></td>
+<td id="billFromEmail"></td>
+</tr>
+
+<tr>
+<td><b>Address</b></td>
+<td id="billFromAddress"></td>
+</tr>
+
+</table>
+
+</div>
+
+<div class="col-6">
+
+<h4><b>BILL TO</b></h4>
+
+<table class="customer-table table table-bordered">
+
+<tr>
+<td><b>Customer Name</b></td>
+<td id="customer"></td>
+</tr>
+
+<tr>
+<td><b>Phone Number</b></td>
+<td id="phone"></td>
+</tr>
+
+<tr>
+<td><b>Email Address</b></td>
+<td id="email"></td>
+</tr>
+
+<tr>
+<td><b>Address</b></td>
+<td id="address"></td>
+</tr>
+
+</table>
+
+</div>
+
+</div>
+
+<hr>
+
+<table class="invoice-table">
+
+<thead>
+
+<tr>
+<th>S.No</th>
+<th>Product</th>
+<th>Quantity</th>
+<th>Actual Price</th>
+<th>GST %</th>
+<th>GST Amount</th>
+<th>Discount</th>
+<th>Total</th>
+</tr>
+
+</thead>
+
+<tbody id="productTable">
+
+</tbody>
+
+</table>
+
+<div id="invoiceReturnsSection" class="mt-3 d-none">
+<h4>Returns / Credit Notes</h4>
+<div class="table-responsive">
+<table class="invoice-table">
+<thead><tr><th>Return Receipt</th><th>Date</th><th>Reason</th><th>Method</th><th>Returned Amount</th><th>Proof</th></tr></thead>
+<tbody id="invoiceReturnsTable"></tbody>
+</table>
+</div>
+</div>
+
+<div class="row mt-4">
+
+<div class="col-6">
+
+</div>
+
+<div class="col-6 text-end">
+
+<table class="invoice-table total-table">
+
+<tr>
+<td><b>Subtotal</b></td>
+<td id="subtotal"></td>
+</tr>
+
+<tr>
+<td><b>GST</b></td>
+<td id="gst"></td>
+</tr>
+
+<tr>
+<td><b>Discount</b></td>
+<td id="discount"></td>
+</tr>
+
+<tr class="grand-row">
+<td><b>Grand Total</b></td>
+<td id="grandTotal"></td>
+</tr>
+
+<tr>
+<td><b>Paid Amount</b></td>
+<td id="paidAmount"></td>
+</tr>
+
+<tr>
+<td><b>Balance Amount</b></td>
+<td id="balanceAmount"></td>
+</tr>
+
+</table> 
+
+<br>
+
+<hr>
+
+<p class="sign">
+Authorized Signature
+</p>
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+
+<hr>
+
+<div style="text-align:center">
+
+<h5>
+Thank You For Shopping With Us
+</h5>
+
+<p id="footerCompany"></p>
+
+<p id="footerEmail"></p>
+
+<p id="footerAddress"></p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="text-center mt-4">
+
+<button
+class="glass-btn"
+onclick="printInvoice()">
+
+🖨 Print
+
+</button>
+
+<button
+class="glass-btn"
+onclick="downloadPDF()">
+
+📄 Download PDF
+
+</button>
+
+<button
+class="glass-btn"
+onclick="emailInvoice()">
+
+📧 Email Invoice
+
+</button>
+
+</div>
+
+<script src="focus-fix.js"></script>
+<script src="notifications.js"></script>
+<script src="invoice-view.js"></script>
+
+
+<script src="navigation.js"></script>
+</body>
+
+</html>

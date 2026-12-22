@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: billing-pro-license-backend
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run backend:start
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: PORT
+        value: 10000
+      - key: LICENSE_BACKEND_HOST
+        value: 0.0.0.0
+      - key: LICENSE_BACKEND_DB_PATH
+        value: /var/data/license-backend.db
+      - key: LICENSE_PRIVATE_KEY_PATH
+        value: /etc/secrets/billing-pro-ed25519-private.pem
+      - key: LICENSE_BACKEND_CORS_ORIGINS
+        value: https://billing-pro-website-20261222.web.app
+      - key: LICENSE_PRICE_INR
+        value: 99900
+      - key: LICENSE_MAX_DEVICES
+        value: 1
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+    disk:
+      name: license-data
+      mountPath: /var/data
+      sizeGB: 1

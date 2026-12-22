@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Billing Pro</title>
+  <rect width="64" height="64" rx="16" fill="#155e9a"/>
+  <path d="M17 16h20c8 0 13 4 13 10 0 4-2 7-6 9 5 1 8 5 8 10 0 7-6 11-15 11H17V16Zm10 9v7h9c3 0 5-1 5-4 0-2-2-3-5-3h-9Zm0 15v7h10c4 0 6-1 6-4 0-2-2-3-6-3H27Z" fill="#fff"/>
+</svg>

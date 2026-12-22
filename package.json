@@ -1,0 +1,109 @@
+{
+  "name": "billingsoftware",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "backend:start": "node license-backend/server.js",
+    "license-backend": "node license-backend/server.js",
+    "clean:dist-license": "node tools/clean-dist-license.js",
+    "build": "node tools/build-installer.js",
+    "build:installer": "npm run build",
+    "test": "node --test"
+  },
+  "build": {
+    "appId": "com.billingpro.app",
+    "productName": "Billing Pro",
+    "directories": {
+      "output": "dist-license"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app-paths.js",
+      "billing-migrations.js",
+      "auth-session.js",
+      "db.js",
+      "pricing.js",
+      "server.js",
+      "license-core.js",
+      "license-file.js",
+      "license-backend-client.js",
+      "license-public-key.pem",
+      "icon.ico",
+      "package.json",
+      "public/**/*",
+      "!public/uploads/**",
+      "!billing.db",
+      "!security.env",
+      "!cookies.txt",
+      "!backups/**",
+      "!uploads/**",
+      "!invoices-pdf/**",
+      "!tools/**",
+      "!tests/**",
+      "!dist/**",
+      "!dist-license/**",
+      "!.vscode/**",
+      "!*.pdf",
+      "!invoice-*.txt"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**",
+      "node_modules/bcrypt/**"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "Billing Pro v1.${ext}"
+    },
+    "nsis": {
+      "artifactName": "Billing Pro Setup v1.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^12.10.1",
+    "body-parser": "^2.2.2",
+    "bootstrap": "5.3.3",
+    "boxicons": "2.1.4",
+    "child_process": "^1.0.2",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "exceljs": "4.4.0",
+    "express": "^5.2.1",
+    "html2pdf.js": "0.10.1",
+    "jspdf": "^4.2.1",
+    "multer": "^2.1.1",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^10.6.2",
+    "pdfkit": "^0.19.0",
+    "puppeteer": "^25.1.0",
+    "razorpay": "^2.9.9"
+  },
+  "overrides": {
+    "uuid": "11.1.1",
+    "fast-csv": "4.3.6",
+    "tmp": "0.2.7"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.0.4",
+    "electron": "^36.9.5",
+    "electron-builder": "^26.15.3",
+    "electron-rebuild": "^1.4.0"
+  }
+}

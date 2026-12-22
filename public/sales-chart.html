@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Chart</title>
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="sales-chart.css">
+</head>
+<body class="container mt-5">
+<nav class="navbar navbar-expand-lg glass-navbar">
+<div class="container-fluid">
+<a class="navbar-brand" href="/dashboard.html">Billing Pro</a>
+<div class="sales-navigation">
+<a class="btn btn-light me-2" href="/dashboard.html">Dashboard</a>
+<a class="btn btn-light me-2" href="/products.html">Products</a>
+<a class="btn btn-light me-2" href="/customers.html">Customers</a>
+<a class="btn btn-light me-2" href="/index.html">Billing</a>
+<a class="btn btn-light me-2" href="/invoices.html">Invoices</a>
+<a class="btn btn-light me-2" href="/customer-balances.html">Balances</a>
+<a class="btn btn-light me-2 active" aria-current="page" href="/sales-chart.html">Sales Chart</a>
+<a class="btn btn-light" href="/settings.html">Settings</a>
+</div>
+</div>
+</nav>
+
+<main class="sales-page">
+<header class="sales-heading">
+<div id="salesLoadStatus" class="sales-load-status" role="status" aria-live="polite"></div>
+</header>
+
+<div class="sales-content">
+<section class="card sales-controls" aria-label="Sales chart filters">
+<div class="sales-heading-content">
+<p class="sales-eyebrow">BUSINESS ANALYTICS</p>
+<h1>Sales Chart</h1>
+<p class="sales-subtitle">Track invoice sales, cash payments, and outstanding balances over time.</p>
+</div>
+<div class="sales-date-controls">
+<div class="sales-field">
+<label for="salesMonth">Daily chart month</label>
+<select id="salesMonth" class="form-select"></select>
+</div>
+<div class="sales-field">
+<label for="salesYear">Year</label>
+<select id="salesYear" class="form-select"></select>
+</div>
+</div>
+<div class="sales-filter-group" role="group" aria-label="Sales metric">
+<button type="button" class="sales-filter is-active" data-metric="totalSales" aria-pressed="true">Total</button>
+<button type="button" class="sales-filter" data-metric="cashCollected" aria-pressed="false">Cash Collected</button>
+<button type="button" class="sales-filter" data-metric="outstanding" aria-pressed="false">Outstanding</button>
+</div>
+</section>
+
+<section class="sales-summary-grid" aria-label="Selected period summary">
+<article class="card sales-summary-card" data-summary-metric="totalSales">
+<span class="sales-summary-label">Total Sales</span>
+<strong id="summaryTotalSales">₹0.00</strong>
+<span class="sales-summary-period" id="summaryPeriodTotal">Selected month</span>
+</article>
+<article class="card sales-summary-card" data-summary-metric="cashCollected">
+<span class="sales-summary-label">Cash Collected</span>
+<strong id="summaryCashCollected">₹0.00</strong>
+<span class="sales-summary-period" id="summaryPeriodCash">Selected month</span>
+</article>
+<article class="card sales-summary-card" data-summary-metric="outstanding">
+<span class="sales-summary-label">Outstanding</span>
+<strong id="summaryOutstanding">₹0.00</strong>
+<span class="sales-summary-period" id="summaryPeriodOutstanding">Selected month</span>
+</article>
+</section>
+
+<p class="sales-cash-note">Cash Collected follows the Cash payment method. Refund transactions reduce collections; payments with an unspecified legacy method are excluded.</p>
+
+<section class="sales-chart-grid" aria-label="Sales charts">
+<article class="card sales-chart-card">
+<div class="sales-card-heading">
+<div>
+<h2 id="dailyChartHeading">Daily Sales</h2>
+<p id="dailyChartSubtitle">Selected month, all days</p>
+</div>
+<span class="sales-chart-tag" id="dailyMetricTag">Total</span>
+</div>
+<svg id="dailyChart" class="sales-chart-svg" role="img" aria-labelledby="dailyChartTitle dailyChartDescription" viewBox="0 0 900 340">
+<title id="dailyChartTitle">Daily sales chart</title>
+<desc id="dailyChartDescription">Daily sales values for the selected month.</desc>
+</svg>
+<p id="dailyEmptyState" class="sales-empty-state d-none">No activity for the selected metric in this month. Zero-value days are shown.</p>
+</article>
+<article class="card sales-chart-card">
+<div class="sales-card-heading">
+<div>
+<h2 id="monthlyChartHeading">Monthly Sales</h2>
+<p id="monthlyChartSubtitle">January through December</p>
+</div>
+<span class="sales-chart-tag" id="monthlyMetricTag">Total</span>
+</div>
+<svg id="monthlyChart" class="sales-chart-svg" role="img" aria-labelledby="monthlyChartTitle monthlyChartDescription" viewBox="0 0 900 340">
+<title id="monthlyChartTitle">Monthly sales chart</title>
+<desc id="monthlyChartDescription">Monthly sales values for the selected year.</desc>
+</svg>
+<p id="monthlyEmptyState" class="sales-empty-state d-none">No activity for the selected metric in this year. Zero-value months are shown.</p>
+</article>
+</section>
+
+<section class="card sales-table-card">
+<div class="sales-table-heading">
+<div>
+<p class="sales-eyebrow">PERIOD BREAKDOWN</p>
+<h2 id="salesTableTitle">Daily sales</h2>
+<p id="salesTableDescription">Every day in the selected month, including zero-sales days.</p>
+</div>
+<div class="sales-table-actions">
+<div class="sales-view-switch" role="group" aria-label="Table period">
+<button type="button" class="is-active" id="dailyTableView" aria-pressed="true">Daily</button>
+<button type="button" id="monthlyTableView" aria-pressed="false">Monthly</button>
+</div>
+<label class="sales-search-label" for="salesSearch">Search periods</label>
+<input id="salesSearch" class="form-control" type="search" placeholder="Search day or month">
+</div>
+</div>
+<div id="salesTableEmpty" class="sales-table-empty d-none" role="status">No invoice sales or cash activity for this selection. Period rows are still shown with zero values.</div>
+<div class="table-responsive">
+<table class="table sales-data-table">
+<thead>
+<tr>
+<th scope="col" data-column="period" aria-sort="ascending"><button type="button" class="sales-sort-button" data-sort="period">Period <span aria-hidden="true">↕</span></button></th>
+<th scope="col" data-column="totalSales"><button type="button" class="sales-sort-button" data-sort="totalSales">Total Sales <span aria-hidden="true">↕</span></button></th>
+<th scope="col" data-column="cashCollected"><button type="button" class="sales-sort-button" data-sort="cashCollected">Cash Collected <span aria-hidden="true">↕</span></button></th>
+<th scope="col" data-column="outstanding"><button type="button" class="sales-sort-button" data-sort="outstanding">Outstanding <span aria-hidden="true">↕</span></button></th>
+</tr>
+</thead>
+<tbody id="salesTableBody"></tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+
+<script src="sales-chart.js"></script>
+<script src="navigation.js"></script>
+<script src="dark-mode.js"></script>
+</body>
+</html>

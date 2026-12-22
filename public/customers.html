@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Customers</title>
+
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="container mt-5">
+<nav class="navbar navbar-expand-lg glass-navbar">
+
+<div class="container-fluid">
+
+<a class="navbar-brand" href="/dashboard.html">
+Billing Pro
+</a>
+
+<div>
+
+<a class="btn btn-light me-2"
+href="/dashboard.html">
+Dashboard
+</a>
+
+<a class="btn btn-light me-2"
+href="/products.html">
+Products
+</a>
+
+<a class="btn btn-light me-2"
+href="/customers.html">
+Customers
+</a>
+
+<a class="btn btn-light me-2"
+href="/index.html">
+Billing
+</a>
+
+<a class="btn btn-light"
+href="/invoices.html">
+Invoices
+</a>
+
+<a
+class="btn btn-light"
+href="/customer-balances.html">
+Balances
+</a>
+
+<a class="btn btn-light me-2"
+href="/sales-chart.html">
+Sales Chart
+</a>
+
+<a
+class="btn btn-light me-2"
+href="/settings.html">
+Settings
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+<h1>Customer Management</h1>
+
+<input id="name" class="form-control mb-2" placeholder="Customer Name">
+
+<input id="phone" class="form-control mb-2" placeholder="Phone Number">
+
+<input id="email" class="form-control mb-2" placeholder="Email">
+
+<textarea id="address" class="form-control mb-2" placeholder="Address"></textarea>
+
+<button class="btn btn-success" onclick="saveCustomer()">
+Add Customer
+</button>
+
+<hr>
+
+<div class="mb-3">
+
+<input
+id="searchCustomer"
+class="form-control"
+placeholder="🔍 Search Customer Name, Phone or Email..."
+onkeyup="searchCustomerTable()">
+
+</div>
+
+<table class="table">
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Phone</th>
+<th>Email</th>
+<th>Address</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody id="customerTable">
+</tbody>
+
+</table>
+
+<script>
+
+loadCustomers();
+
+async function saveCustomer(){
+
+const name =
+document.getElementById("name").value;
+
+const phone =
+document.getElementById("phone").value;
+
+const email =
+document.getElementById("email").value;
+
+const address =
+document.getElementById("address").value;
+
+await fetch("/customers",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+name,
+phone,
+email,
+address
+})
+
+});
+
+loadCustomers();
+
+}
+
+async function loadCustomers(){
+
+const response =
+await fetch("/customers");
+
+const customers =
+await response.json();
+
+let html="";
+
+customers.forEach(c=>{
+
+html += `
+<tr>
+<td>${c.id}</td>
+<td>${c.name}</td>
+<td>${c.phone || "-"}</td>
+<td>${c.email || "-"}</td>
+<td>${c.address || "-"}</td>
+
+<td>
+<button
+class="btn btn-danger btn-sm"
+onclick="deleteCustomer(${c.id})">
+Delete
+</button>
+</td>
+
+</tr>
+`;
+
+});
+
+document.getElementById("customerTable").innerHTML =
+html;
+
+}
+
+async function deleteCustomer(id){
+
+if(
+!confirm("Delete this customer?")
+){
+return;
+}
+
+await fetch(
+"/customers/" + id,
+{
+method:"DELETE"
+}
+);
+
+loadCustomers();
+
+}
+
+function searchCustomerTable(){
+
+const search =
+document.getElementById(
+"searchCustomer"
+).value.toLowerCase();
+
+const rows =
+document.querySelectorAll(
+"#customerTable tr"
+);
+
+rows.forEach(row=>{
+
+const text =
+row.innerText.toLowerCase();
+
+if(
+text.includes(search)
+){
+
+row.style.display = "";
+
+}
+else{
+
+row.style.display = "none";
+
+}
+
+});
+
+}
+
+</script>
+
+<script src="navigation.js"></script>
+<script src="dark-mode.js"></script>
+</body>
+</html>

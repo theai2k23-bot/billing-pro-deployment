@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purchase Record</title>
+<link href="/vendor/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/procurement.css">
+<script src="/vendor/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<article class="bp-document" id="purchaseDocument">
+    <header class="bp-document-header">
+        <div><img id="purchaseCompanyLogo" class="bp-document-logo" alt="Company logo" style="display:none"><h2 id="purchaseCompanyName">Billing Pro</h2><p id="purchaseCompanyAddress"></p><p id="purchaseCompanyContact"></p></div>
+        <div class="bp-document-title"><h1>PURCHASE RECORD</h1><p id="purchaseNumber"></p><p id="purchaseDate"></p></div>
+    </header>
+    <h3>Supplier</h3>
+    <p id="purchaseSupplier"></p>
+    <p id="purchaseSupplierAddress"></p>
+    <table class="bp-document-table">
+        <thead><tr><th>S.No</th><th>Product</th><th>Description</th><th>Quantity</th><th>Unit Price</th><th>Total</th></tr></thead>
+        <tbody id="purchaseDocumentItems"></tbody>
+    </table>
+    <div class="bp-document-totals">
+        <div><span>Total Quantity</span><strong id="purchaseDocumentQuantity">0</strong></div>
+        <div><span>Payment Status</span><strong id="purchaseDocumentStatus"></strong></div>
+        <div><span>Grand Total</span><strong id="purchaseDocumentTotal">₹0.00</strong></div>
+    </div>
+    <div class="bp-document-footer" id="purchaseDocumentNotes"></div>
+</article>
+<div class="bp-document-actions">
+    <button class="btn btn-light" type="button" onclick="window.print()">Print</button>
+    <button class="btn btn-primary" type="button" onclick="downloadPurchasePdf()">Download PDF</button>
+</div>
+<script src="/purchase-view.js"></script>
+<script src="/navigation.js"></script>
+<script src="/dark-mode.js"></script>
+</body>
+</html>
