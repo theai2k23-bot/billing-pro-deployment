@@ -99,6 +99,108 @@ test("verified payment issues one lifetime license and supports deactivate/resto
             privateKeyPath,
             priceInr: 99900
         });
+
+        test("Standard Checkout rejects uncaptured payments and duplicate webhooks", async t => {
+            const directory = fs.mkdtempSync(path.join(os.tmpdir(), "billingpro-webhook-"));
+            const db = openDatabase(path.join(directory, "license.db"));
+            const razorpaySdk = {
+                orders: {
+                    create: async options => ({
+                        id: "order_webhook",
+                        amount: options.amount,
+                        currency: options.currency
+                    })
+                },
+                payments: {
+                    fetch: async () => ({
+                        id: "pay_uncaptured",
+                        order_id: "order_webhook",
+                        status: "authorized",
+                        amount: 99900,
+                        currency: "INR"
+                    })
+                }
+            };
+            const app = createBackend({
+                db,
+                razorpaySdk,
+                razorpayKeyId: "test-key",
+                razorpayKeySecret: "test-secret",
+                webhookSecret: "test-webhook",
+                corsOrigins: "https://billing-pro.example",
+                priceInr: 99900
+            });
+            const server = await listen(app);
+            t.after(async () => {
+                await new Promise(resolve => server.close(resolve));
+                db.close();
+                fs.rmSync(directory, { recursive: true, force: true });
+            });
+            const baseUrl = `http://127.0.0.1:${server.address().port}`;
+            const signature = crypto.createHmac("sha256", "test-secret")
+                .update("order_webhook|pay_uncaptured")
+                .digest("hex");
+
+            const uncaptured = await fetch(`${baseUrl}/api/verify-payment`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    razorpay_order_id: "order_webhook",
+                    razorpay_payment_id: "pay_uncaptured",
+                    razorpay_signature: signature,
+                    customerEmail: "shop@example.com"
+                })
+            });
+            assert.equal(uncaptured.status, 409);
+            assert.equal((await uncaptured.json()).success, false);
+
+            const event = {
+                id: "evt_duplicate",
+                event: "payment.captured",
+                payload: {
+                    payment: {
+                        entity: {
+                            id: "pay_webhook",
+                            order_id: "order_webhook",
+                            status: "captured"
+                        }
+                    }
+                }
+            };
+            const rawBody = JSON.stringify(event);
+            const webhookSignature = crypto.createHmac("sha256", "test-webhook")
+                .update(rawBody)
+                .digest("hex");
+            const webhookRequest = () => fetch(`${baseUrl}/api/razorpay/webhook`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-razorpay-signature": webhookSignature
+                },
+                body: rawBody
+            });
+
+            const first = await webhookRequest();
+            const duplicate = await webhookRequest();
+            assert.equal(first.status, 200);
+            assert.equal(duplicate.status, 200);
+            assert.equal((await duplicate.json()).duplicate, true);
+            assert.equal(
+                db.prepare("SELECT COUNT(*) AS count FROM payment_webhook_events WHERE event_id=?")
+                    .get("evt_duplicate").count,
+                1
+            );
+
+            const invalidWebhook = await fetch(`${baseUrl}/api/razorpay/webhook`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-razorpay-signature": "invalid"
+                },
+                body: rawBody
+            });
+            assert.equal(invalidWebhook.status, 400);
+        });
         const server = await listen(app);
         t.after(async () => {
             await new Promise(resolve => server.close(resolve));

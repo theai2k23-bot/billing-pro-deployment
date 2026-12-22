@@ -54,6 +54,13 @@ function createBackend(options = {}) {
         }
     }));
 
+    function requireRazorpayConfig(req, res, next) {
+        if (!config.razorpayKeyId || !config.razorpayKeySecret || !razorpaySdk) {
+            return res.status(503).json({ message: "Razorpay is not configured." });
+        }
+        next();
+    }
+
     function requireConfig(req, res, next) {
         if (!config.razorpayKeyId || !config.razorpayKeySecret || !config.privateKeyPath) {
             return res.status(503).json({ message: "License backend is not configured." });
@@ -190,7 +197,7 @@ function createBackend(options = {}) {
         res.json({ licenseType: "Lifetime", amount: config.priceInr, currency: "INR" });
     });
 
-    app.post("/api/create-order", async (req, res) => {
+    app.post("/api/create-order", requireRazorpayConfig, async (req, res) => {
         const amount = Number(req.body?.amount);
         const currency = String(req.body?.currency || "INR").toUpperCase();
         const receipt = String(req.body?.receipt || `billingpro-${Date.now()}`);
@@ -198,10 +205,6 @@ function createBackend(options = {}) {
         if (!Number.isInteger(amount) || amount < 100) {
             return res.status(400).json({ message: "Amount must be an integer of at least 100 paise." });
         }
-        if (!config.razorpayKeyId || !config.razorpayKeySecret || !razorpaySdk) {
-            return res.status(503).json({ message: "Razorpay is not configured." });
-        }
-
         try {
             const order = await razorpaySdk.orders.create({
                 amount,
@@ -230,7 +233,7 @@ function createBackend(options = {}) {
         }
     });
 
-    app.post("/api/verify-payment", async (req, res, next) => {
+    app.post("/api/verify-payment", requireRazorpayConfig, async (req, res, next) => {
         const orderId = String(req.body?.razorpay_order_id || "");
         const paymentId = String(req.body?.razorpay_payment_id || "");
         const signature = String(req.body?.razorpay_signature || "");
@@ -240,12 +243,6 @@ function createBackend(options = {}) {
             return res.status(400).json({
                 success: false,
                 message: "Payment ID, order ID, signature and customer email are required."
-            });
-        }
-        if (!config.razorpayKeySecret) {
-            return res.status(503).json({
-                success: false,
-                message: "Razorpay verification is not configured."
             });
         }
         if (!verifyPaymentSignature(orderId, paymentId, signature, config.razorpayKeySecret)) {
